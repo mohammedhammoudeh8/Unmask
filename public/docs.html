@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API docs · Unmask</title>
+<meta name="description" content="Unmask REST API: scan emails for phishing and documents for prompt injection from your own apps.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/docs.js" defer></script>
+</head>
+<body data-page="docs">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Unmask API</h1>
+  <p>Add phishing and prompt-injection checks to your help desk, mail flow, AI pipeline or scripts. It's a simple REST API that takes JSON in and gives JSON out.</p>
+  <div class="row mt24"><a class="btn primary" href="/dashboard">Get an API key</a><a class="btn" href="#xray">Jump to Prompt X-Ray</a></div>
+</div></section>
+
+<section class="band"><div class="wrap docs">
+  <nav class="toc scroll" aria-label="On this page"><a href="#auth">Authentication</a><a href="#phish">POST /phish</a><a href="#xray">POST /xray</a><a href="#scans">GET /scans</a><a href="#status">GET /status</a><a href="#limits">Limits and errors</a></nav>
+
+  <article>
+    <h2 class="sec" id="auth">Authentication</h2>
+    <p>Create a key in your <a href="/dashboard">dashboard</a> and send it as a bearer token. Keys start with <code>um_live_</code>, are shown once, and are stored only as a hash. Keep them on your server, never in browser or mobile code.</p>
+    <pre><code>Authorization: Bearer um_live_xxxxxxxxxxxxxxxx</code></pre>
+    <p>All endpoints live under <code id="base">https://your-domain/api/v1</code>.</p>
+
+    <h2 class="sec" id="phish">Check a message for phishing</h2>
+    <p><code>POST /api/v1/phish</code> with a JSON body.</p>
+    <table class="params"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+      <tr><td><code>text</code></td><td>string</td><td>Required. The email (ideally with full headers) or text message. Up to 200,000 characters.</td></tr>
+      <tr><td><code>checkLinks</code></td><td>boolean</td><td>Default <code>true</code>. Looks links up in Google Safe Browsing and VirusTotal when the server has keys for them.</td></tr>
+      <tr><td><code>save</code></td><td>boolean</td><td>Default <code>false</code> for API calls. Saves the result (not the content) to your history.</td></tr>
+      <tr><td><code>label</code></td><td>string</td><td>Optional name for the history entry, e.g. a ticket number.</td></tr>
+    </tbody></table>
+    <div class="codehead"><span>Example</span><button class="btn copyc" type="button">Copy</button></div>
+    <pre><code class="ex">curl -X POST BASE/phish \
+  -H "Authorization: Bearer $UNMASK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Your account is locked. Verify within 24 hours: http://paypa1-secure.top/login"}'</code></pre>
+    <p>Response (shortened):</p>
+    <pre><code>{
+  "tool": "phish",
+  "score": 82,
+  "verdict": { "level": "high", "label": "Likely phishing", "advice": "Treat this as a scam..." },
+  "findings": [
+    { "id": "lookalike_link", "severity": "high", "weight": 22,
+      "title": "Lookalike of PayPal", "explanation": "...", "evidence": "http://paypa1-secure.top/login" }
+  ],
+  "links": [ { "url": "http://paypa1-secure.top/login", "host": "paypa1-secure.top",
+               "severity": "high", "official": false,
+               "reputation": { "status": "malicious", "sources": [...] } } ],
+  "sender": { "state": "not_provided", "spf": null, "dkim": null, "dmarc": null },
+  "goodSigns": [],
+  "highlights": [[34, 52, "medium"]],
+  "reputation": { "enabled": true, "checked": 1 },
+  "scanId": null
+}</code></pre>
+    <p><code>verdict.level</code> is <code>high</code> (score 50+), <code>medium</code> (20–49) or <code>low</code>. <code>highlights</code> are character ranges in your text, so you can mark them up. <code>reputation.status</code> is one of <code>malicious</code>, <code>suspicious</code>, <code>no_known_threats</code> or <code>unknown</code>.</p>
+
+    <h2 class="sec" id="xray">Scan content for prompt injection</h2>
+    <p><code>POST /api/v1/xray</code> takes either JSON with <code>text</code> (plain text, HTML, Markdown or email source) or a <code>multipart/form-data</code> upload with a <code>file</code> field (PDF, .docx, .html, .eml, .md, .txt, .json, .csv, up to 10 MB). <code>save</code> and <code>label</code> work the same as above.</p>
+    <div class="codehead"><span>Upload a file</span><button class="btn copyc" type="button">Copy</button></div>
+    <pre><code class="ex">curl -X POST BASE/xray \
+  -H "Authorization: Bearer $UNMASK_KEY" \
+  -F "file=@resume.pdf"</code></pre>
+    <div class="codehead"><span>Python, before sending a document to an LLM</span><button class="btn copyc" type="button">Copy</button></div>
+    <pre><code class="ex">import os, requests
+
+r = requests.post("BASE/xray",
+    headers={"Authorization": f"Bearer {os.environ['UNMASK_KEY']}"},
+    json={"text": document_text}, timeout=30)
+result = r.json()
+if result["verdict"]["level"] == "high":
+    raise ValueError("Possible prompt injection: " + result["findings"][0]["title"])
+safe_text = result["cleanText"]   # hidden text and invisible characters removed</code></pre>
+    <p>Key response fields: <code>score</code>, <code>verdict</code> (<code>high</code> 50+, <code>medium</code> 15–49, <code>low</code>), <code>findings[]</code> with <code>revealed</code> (the hidden text, decoded), <code>stats</code>, <code>cleanText</code>, <code>source</code> (<code>format</code>, <code>filename</code>), and <code>segments[]</code>, the full X-ray: each has <code>hidden</code> (the reason, or null) and <code>parts[]</code> with <code>kind</code> (<code>text</code>, <code>tag</code>, <code>variation</code>, <code>zero_width</code>, <code>bidi</code>) and <code>inj</code> ranges that look like AI commands.</p>
+
+    <h2 class="sec" id="scans">List saved scans</h2>
+    <p><code>GET /api/v1/scans?limit=25&amp;tool=phish&amp;before=2026-12-01T00:00:00Z</code> returns your saved results, newest first, with <code>next</code> for paging. History holds verdicts and finding titles only, never the scanned content.</p>
+
+    <h2 class="sec" id="status">Health and features</h2>
+    <p><code>GET /api/v1/status</code> needs no key and returns <code>{"ok": true, "version": "1.0.0", "linkReputation": true}</code>.</p>
+
+    <h2 class="sec" id="limits">Limits and errors</h2>
+    <table class="params"><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td>400</td><td>Missing or invalid input (the <code>error</code> field says what).</td></tr>
+      <tr><td>401</td><td>Missing, invalid or revoked API key.</td></tr>
+      <tr><td>413</td><td>Text over 200,000 characters or file over 10 MB.</td></tr>
+      <tr><td>429</td><td>Daily quota reached (500 scans per key by default). Check the <code>X-RateLimit-Remaining</code> header.</td></tr>
+    </tbody></table>
+    <p class="mt14">Errors always look like <code>{"error": "Plain-English message"}</code>. Content you send is processed in memory and discarded after the response.</p>
+  </article>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

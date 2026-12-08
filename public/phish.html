@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phish Check · Unmask</title>
+<meta name="description" content="Paste a suspicious email or text and find out if it's a scam. Plain-English explanations of every red flag.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/phish.js" defer></script>
+</head>
+<body data-page="phish">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Is this message <em>a scam?</em></h1>
+  <p>Paste a suspicious email or text. Phish Check looks for the tricks scammers use, checks links against threat databases, and explains each red flag in plain English.</p>
+</div></section>
+
+<section class="band"><div class="wrap work">
+  <div class="panel">
+    <label class="h" for="msg">Message to check</label>
+    <textarea id="msg" spellcheck="false" placeholder="Paste the email or text message here. For email, include the full headers for a sender check (Gmail: ⋮ → Show original. Outlook: View message source)."></textarea>
+    <div class="row" id="opts">
+      <label class="check hidden" id="repOpt"><input type="checkbox" id="checkLinks" checked> Check links against threat databases</label>
+      <label class="check hidden" id="saveOpt"><input type="checkbox" id="save" checked> Save result to my history</label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="go" type="button">Check message</button>
+      <button class="btn" id="clear" type="button">Clear</button>
+      <button class="btn" id="copy" type="button">Copy report</button>
+      <span class="tiny" id="status" role="status"></span>
+    </div>
+    <p class="tiny mt14">Try a made-up example:</p>
+    <div class="row" id="samples"></div>
+  </div>
+
+  <div class="panel verdict" aria-live="polite">
+    <div class="vhead"><h2 class="vword" id="vword">Ready when you are</h2><div class="score" id="score">–<small> /100</small></div></div>
+    <p class="muted" id="vsub">Paste a message and press Check, or tap an example.</p>
+    <div><div class="meter"><i></i><i></i><i></i><span class="pin" id="pin"></span></div></div>
+    <div class="scale"><span>Low risk</span><span>Suspicious</span><span>Likely phishing</span></div>
+    <div class="stats" id="stats"></div>
+    <div id="err"></div>
+    <ul class="flags" id="flags"></ul>
+  </div>
+</div></section>
+
+<section class="band pt0"><div class="wrap">
+  <h2 class="sec">Where the red flags are</h2>
+  <div class="key mt8"><span><mark class="high">high risk</mark></span><span><mark class="medium">caution</mark></span><span><mark class="low">minor</mark></span></div>
+  <div class="doc" id="marked"><span class="empty">The message appears here with suspicious parts marked.</span></div>
+</div></section>
+
+<section class="band deep"><div class="wrap">
+  <h2 class="sec">What to do now</h2>
+  <div class="cols">
+    <div><h3>If you haven't clicked</h3><ul><li>Don't click links, open attachments, or call numbers in the message.</li><li>Go to the company yourself: type the address you know, or use its app.</li><li>Report it, then delete it.</li></ul></div>
+    <div><h3>If you clicked or replied</h3><ul><li>Change that password from the real site, and anywhere you reused it.</li><li>Turn on two-factor authentication.</li><li>Gave card or bank details? Call the number on the back of your card.</li><li>At work or school, tell IT right away.</li></ul></div>
+    <div><h3>Report it</h3><ul><li>Use "Report phishing" in Gmail or Outlook.</li><li>Forward phishing email to reportphishing@apwg.org</li><li>Scam texts (US): forward to 7726 (SPAM).</li><li>Lost money (US): <a href="https://reportfraud.ftc.gov">reportfraud.ftc.gov</a> and <a href="https://www.ic3.gov">ic3.gov</a></li></ul></div>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

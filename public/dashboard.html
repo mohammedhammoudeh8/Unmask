@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Unmask</title>
+<meta name="description" content="Your Unmask scan history, API keys and account settings.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/dashboard.js" defer></script>
+</head>
+<body data-page="dashboard">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap dhead">
+  <div>
+    <h1 id="hello">Your dashboard</h1>
+    <p id="who">Loading…</p>
+  </div>
+  <div class="dstats" id="dstats"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="secrow">
+    <h2 class="sec">Scan history</h2>
+    <div class="row" id="filter" role="group" aria-label="Filter by tool">
+      <button class="btn on" type="button" data-t="">All</button>
+      <button class="btn" type="button" data-t="phish">Phish Check</button>
+      <button class="btn" type="button" data-t="xray">Prompt X-Ray</button>
+    </div>
+  </div>
+  <p class="sub">Results only. Unmask never stores the messages or files you scan.</p>
+  <div class="scroll"><table class="stack" id="hist">
+    <thead><tr><th>When</th><th>Tool</th><th>What</th><th>Result</th><th class="num">Score</th><th>Top finding</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="empty mt14 hidden" id="histEmpty">No scans yet. Try <a href="/phish">Phish Check</a> or <a href="/xray">Prompt X-Ray</a> while logged in, and results show up here.</p>
+  <div class="row mt14"><button class="btn hidden" id="more" type="button">Load more</button><button class="btn danger" id="clearAll" type="button">Delete all history</button><span class="tiny" id="histStatus" role="status"></span></div>
+</div></section>
+
+<section class="band pt0"><div class="wrap two">
+  <div class="panel">
+    <h2 class="sec">API keys</h2>
+    <p class="sub">Connect Unmask to your own apps, mail filters or scripts. See the <a href="/docs">API docs</a>.</p>
+    <form id="keyForm" class="row">
+      <label class="sr" for="keyName">Key name</label>
+      <input type="text" id="keyName" placeholder="Name, e.g. Help desk bot" maxlength="60" class="grow">
+      <button class="btn primary" type="submit">Create key</button>
+    </form>
+    <div id="newKey" class="newkey hidden" role="status">
+      <p><b>Copy this key now.</b> For your security it won't be shown again.</p>
+      <code id="newKeyVal"></code>
+      <div class="row mt8"><button class="btn dark" id="copyKey" type="button">Copy key</button><span class="tiny" id="keyCopied"></span></div>
+    </div>
+    <ul class="keys" id="keys"></ul>
+    <p class="tiny mt8" id="quota"></p>
+  </div>
+  <div class="panel">
+    <h2 class="sec">Account</h2>
+    <form id="pwForm" class="mt14">
+      <h3 class="h3">Change password</h3>
+      <div id="pwMsg"></div>
+      <div class="field"><label for="curPw">Current password</label><input type="password" id="curPw" autocomplete="current-password" required></div>
+      <div class="field"><label for="newPw">New password</label><input type="password" id="newPw" autocomplete="new-password" minlength="10" required></div>
+      <button class="btn dark" type="submit">Update password</button>
+    </form>
+    <details class="mt24 danger-zone">
+      <summary>Delete account</summary>
+      <p class="small mt8">This permanently deletes your account, scan history and API keys.</p>
+      <div id="delMsg"></div>
+      <div class="field mt8"><label for="delPw">Confirm with your password</label><input type="password" id="delPw" autocomplete="current-password"></div>
+      <button class="btn danger" id="delBtn" type="button">Delete my account</button>
+    </details>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

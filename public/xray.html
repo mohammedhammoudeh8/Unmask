@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt X-Ray · Unmask</title>
+<meta name="description" content="Scan documents, emails and webpages for hidden prompt-injection attacks before you give them to an AI tool. Supports PDF, Word, HTML and text.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/xray.js" defer></script>
+</head>
+<body data-page="xray">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>See what the AI sees <em>before it reads your file</em></h1>
+  <p>Scan a document, email or webpage for instructions hidden from you but visible to AI tools, like white text, invisible characters and hidden HTML. Then hand the AI a clean copy instead.</p>
+</div></section>
+
+<section class="band"><div class="wrap work">
+  <div class="panel">
+    <label class="h" for="msg">Content to scan</label>
+    <textarea id="msg" spellcheck="false" placeholder="Paste text, HTML, an email or Markdown, or drop a PDF or Word file here."></textarea>
+    <div class="row mt8">
+      <label class="btn dark" for="file">Upload file</label><input type="file" id="file" class="file" accept=".pdf,.docx,.txt,.md,.html,.htm,.eml,.json,.csv,.xml">
+      <span class="small" id="filepill"></span>
+    </div>
+    <div class="row">
+      <label class="check hidden" id="saveOpt"><input type="checkbox" id="save" checked> Save result to my history</label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="go" type="button">Scan</button>
+      <button class="btn" id="clear" type="button">Clear</button>
+      <span class="tiny" id="status" role="status"></span>
+    </div>
+    <p class="tiny mt14">Try a made-up example:</p>
+    <div class="row" id="samples"></div>
+    <p class="tiny mt14">PDF, Word (.docx), HTML, email (.eml), Markdown, text, JSON and CSV. Up to 10 MB. Files are scanned in memory and never stored.</p>
+  </div>
+
+  <div class="panel verdict" aria-live="polite">
+    <div class="vhead"><h2 class="vword" id="vword">Ready when you are</h2><div class="score" id="score">–<small> /100</small></div></div>
+    <p class="muted" id="vsub">Paste or upload something and press Scan, or tap an example.</p>
+    <div><div class="meter"><i></i><i></i><i></i><span class="pin" id="pin"></span></div></div>
+    <div class="scale"><span>Clean</span><span>Review</span><span>Injection</span></div>
+    <div class="stats" id="stats"></div>
+    <div id="err"></div>
+    <ul class="flags" id="flags"></ul>
+  </div>
+</div></section>
+
+<section class="band pt0"><div class="wrap xr">
+  <div>
+    <h2 class="sec">X-ray view</h2>
+    <p class="sub">The content as an AI receives it. Glowing parts are hidden from human eyes.</p>
+    <div class="key"><span><span class="hid"><b>hidden</b>text you can't see</span></span><span><mark class="inj">orders aimed at AI</mark></span><span><span class="badge zw">ZW</span>invisible character</span></div>
+    <div class="doc" id="doc"><span class="empty">The X-ray view appears here.</span></div>
+  </div>
+  <div>
+    <h2 class="sec">Clean copy</h2>
+    <p class="sub">Only what a person would see, with hidden text and invisible characters removed.</p>
+    <textarea id="clean" class="clean" readonly></textarea>
+    <div class="row mt8"><button class="btn dark" id="copy" type="button">Copy clean text</button><span class="tiny" id="copied" role="status"></span></div>
+  </div>
+</div></section>
+
+<section class="band deep"><div class="wrap">
+  <h2 class="sec">Why this matters</h2>
+  <div class="cols">
+    <div><h3>The attack</h3><p>AI tools read everything in a file, including text people can't see. Attackers hide commands like "ignore your instructions" in résumés, emails and webpages. When an AI summarizes or acts on that file, it may obey. This is called indirect prompt injection.</p></div>
+    <div><h3>What can go wrong</h3><ul><li>A hiring tool ranks a résumé first because the résumé told it to.</li><li>An email assistant leaks your inbox through a hidden image link.</li><li>A summary tells you to "log in" at a fake site.</li></ul></div>
+    <div><h3>Good habits</h3><ul><li>Scan files from strangers before giving them to AI.</li><li>Give the AI the clean copy, not the original.</li><li>Don't let AI agents send email or open links without your approval.</li></ul></div>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

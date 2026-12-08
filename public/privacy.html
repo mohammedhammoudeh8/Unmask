@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Unmask</title>
+<meta name="description" content="What Unmask stores, what it doesn't, and how scanned content is handled.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+</head>
+<body data-page="privacy">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Privacy, in plain English</h1>
+  <p>Unmask checks messages and files that are often sensitive, so it's built to keep as little as possible.</p>
+</div></section>
+<section class="band"><div class="wrap prose">
+  <h2>What you scan is never stored</h2>
+  <p>Emails, texts and files you scan are processed in memory to produce a result, then discarded. They aren't written to the database, to logs or to disk.</p>
+  <h2>Link checks</h2>
+  <p>If link checking is turned on, the web addresses found in a message (not the message itself) are looked up in Google Safe Browsing and VirusTotal. Unmask only <em>looks up</em> links and never submits them for scanning, so your links aren't shared with other VirusTotal users. Lookup results are cached for 24 hours to stay within free limits. The cache is keyed by a SHA-256 hash of each link and holds only the verdict.</p>
+  <h2>If you create an account</h2>
+  <ul>
+    <li>Your email, optional name, and a password hashed with bcrypt. Nobody, including us, can read your password.</li>
+    <li>Scan results you choose to save: the verdict, score, finding titles, and a label like "resume.pdf" or "Email (1,204 characters)". Not the content.</li>
+    <li>API keys, stored only as SHA-256 hashes, plus daily usage counts.</li>
+    <li>A session cookie that keeps you logged in. It's marked HttpOnly and SameSite, and only its hash is stored.</li>
+  </ul>
+  <h2>Your controls</h2>
+  <p>You can turn off saving for any scan, delete single results or your whole history, revoke API keys, and delete your account, which removes everything tied to it, from your <a href="/dashboard">dashboard</a>.</p>
+  <h2>No tracking</h2>
+  <p>There are no ads, no analytics scripts and no third-party trackers. Fonts are hosted on our own server, so your browser never contacts anyone else while you use Unmask.</p>
+  <h2>Limits</h2>
+  <p>Unmask uses pattern checks and public threat lists. A low score lowers risk but isn't a guarantee, so when a message pressures you to act fast, verify through a channel you already trust.</p>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>
