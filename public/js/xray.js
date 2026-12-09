@@ -31,7 +31,8 @@ Next meeting: Dec 11, 2 pm.`]
   const ta = $('#msg'), go = $('#go');
   let file = null, last = null;
   $('#samples').innerHTML = SAMPLES.map((s, i) => `<button class="btn" type="button" data-i="${i}">${esc(s[0])}</button>`).join('');
-  U.me.then(({ user }) => { if (user) $('#saveOpt').classList.remove('hidden'); });
+  U.me.then(({ user, ai }) => { if (user) $('#saveOpt').classList.remove('hidden'); if (ai) $('#aiOpt').classList.remove('hidden'); });
+  U.shareBox(() => last?.shareToken);
 
   const hl = p => {
     let o = '', pos = 0;
@@ -58,7 +59,10 @@ Next meeting: Dec 11, 2 pm.`]
     U.renderVerdict(r, '15fr 35fr 50fr');
     const fmt = { pdf: 'PDF', docx: 'Word', html: 'HTML', text: 'Text' }[r.source.format] || r.source.format;
     U.renderStats([[r.stats.aiInstructions, 'AI-aimed orders'], [r.stats.hiddenPieces, 'hidden pieces'], [r.stats.invisibleChars, 'invisible chars'], [fmt, 'format']]);
-    U.renderFindings(r.findings, r.findings.length ? [] : [{ title: 'Nothing hidden found', explanation: 'What you see is what the AI gets.' }]);
+    const goods = [...(r.goodSigns || [])];
+    if (!r.findings.length) goods.push({ title: 'Nothing hidden found', explanation: 'What you see is what the AI gets.' });
+    if (r.ai?.skipped) goods.push({ title: 'AI review skipped', explanation: `The AI second opinion didn't run (${r.ai.skipped}). The other checks are unaffected.` });
+    U.renderFindings(r.findings, goods);
     $('#doc').innerHTML = xray(r.segments) || '<span class="empty">No readable text found.</span>';
     $('#clean').value = r.cleanText;
   }
@@ -67,8 +71,9 @@ Next meeting: Dec 11, 2 pm.`]
     $('#err').innerHTML = '';
     const isSample = SAMPLES.some(s => s[1] === ta.value);
     let req;
-    if (file) { const f = new FormData(); f.append('file', file); f.append('save', String($('#save').checked)); req = { method: 'POST', form: f }; }
-    else if (ta.value.trim()) req = { method: 'POST', body: { text: ta.value, save: $('#save').checked && !isSample } };
+    const ai = $('#ai').checked;
+    if (file) { const f = new FormData(); f.append('file', file); f.append('save', String($('#save').checked)); f.append('ai', String(ai)); req = { method: 'POST', form: f }; }
+    else if (ta.value.trim()) req = { method: 'POST', body: { text: ta.value, save: $('#save').checked && !isSample, ai } };
     else { $('#status').textContent = 'Paste something or upload a file first.'; return; }
     U.busy(go, true, file ? 'Reading file…' : 'Scanning…');
     try {
@@ -104,5 +109,7 @@ Next meeting: Dec 11, 2 pm.`]
   });
   $('#clear').addEventListener('click', () => { ta.value = ''; clearFile(); ta.focus(); });
   $('#copy').addEventListener('click', () => { if (last?.cleanText) U.copy(last.cleanText, $('#copied')); else $('#copied').textContent = 'Nothing to copy yet.'; });
-  if (!location.hash) { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
+  const handed = U.takeHashText();
+  if (handed) { ta.value = handed; run(); }
+  else { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
 })();

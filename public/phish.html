@@ -15,15 +15,21 @@
 <main>
 <section class="band phead"><div class="wrap">
   <h1>Is this message <em>a scam?</em></h1>
-  <p>Paste a suspicious email or text. Phish Check looks for the tricks scammers use, checks links against threat databases, and explains each red flag in plain English.</p>
+  <p>Paste a suspicious email or text, or upload a screenshot. Phish Check looks for the tricks scammers use, reads QR codes, checks links against threat databases, and explains each red flag in plain English.</p>
+  <p class="small" id="fwdHint"></p>
 </div></section>
 
 <section class="band"><div class="wrap work">
   <div class="panel">
     <label class="h" for="msg">Message to check</label>
-    <textarea id="msg" spellcheck="false" placeholder="Paste the email or text message here. For email, include the full headers for a sender check (Gmail: ⋮ → Show original. Outlook: View message source)."></textarea>
+    <textarea id="msg" spellcheck="false" placeholder="Paste the email or text message here, or drop in a screenshot. For email, include the full headers for a sender check (Gmail: ⋮ → Show original. Outlook: View message source)."></textarea>
+    <div class="row mt8">
+      <label class="btn dark" for="img">Upload screenshot</label><input type="file" id="img" class="file" accept="image/png,image/jpeg,image/webp">
+      <span class="small" id="imgpill"></span>
+    </div>
     <div class="row" id="opts">
       <label class="check hidden" id="repOpt"><input type="checkbox" id="checkLinks" checked> Check links against threat databases</label>
+      <label class="check hidden" id="aiOpt"><input type="checkbox" id="ai"> Ask AI for a second opinion</label>
       <label class="check hidden" id="saveOpt"><input type="checkbox" id="save" checked> Save result to my history</label>
     </div>
     <div class="row">
@@ -44,6 +50,7 @@
     <div class="stats" id="stats"></div>
     <div id="err"></div>
     <ul class="flags" id="flags"></ul>
+    <div class="row" id="shareBox"></div>
   </div>
 </div></section>
 

@@ -20,7 +20,7 @@
 </div></section>
 
 <section class="band"><div class="wrap docs">
-  <nav class="toc scroll" aria-label="On this page"><a href="#auth">Authentication</a><a href="#phish">POST /phish</a><a href="#xray">POST /xray</a><a href="#scans">GET /scans</a><a href="#status">GET /status</a><a href="#limits">Limits and errors</a></nav>
+  <nav class="toc scroll" aria-label="On this page"><a href="#auth">Authentication</a><a href="#phish">POST /phish</a><a href="#xray">POST /xray</a><a href="#images">Screenshots</a><a href="#ai">AI second opinion</a><a href="#share">Share links</a><a href="#scans">GET /scans</a><a href="#trends">GET /trends</a><a href="#email">Email forwarding</a><a href="#status">GET /status</a><a href="#limits">Limits and errors</a></nav>
 
   <article>
     <h2 class="sec" id="auth">Authentication</h2>
@@ -79,11 +79,34 @@ if result["verdict"]["level"] == "high":
 safe_text = result["cleanText"]   # hidden text and invisible characters removed</code></pre>
     <p>Key response fields: <code>score</code>, <code>verdict</code> (<code>high</code> 50+, <code>medium</code> 15–49, <code>low</code>), <code>findings[]</code> with <code>revealed</code> (the hidden text, decoded), <code>stats</code>, <code>cleanText</code>, <code>source</code> (<code>format</code>, <code>filename</code>), and <code>segments[]</code>, the full X-ray: each has <code>hidden</code> (the reason, or null) and <code>parts[]</code> with <code>kind</code> (<code>text</code>, <code>tag</code>, <code>variation</code>, <code>zero_width</code>, <code>bidi</code>) and <code>inj</code> ranges that look like AI commands.</p>
 
-    <h2 class="sec" id="scans">List saved scans</h2>
+    <h2 class="sec" id="images">Screenshots and QR codes</h2>
+    <p>Send a screenshot to <code>POST /api/v1/phish</code> as <code>multipart/form-data</code> with an <code>image</code> field (PNG, JPG or WebP). Unmask reads the text with OCR, decodes any QR code, and scans the result. The response adds <code>text</code> (what was read) and <code>extracted</code> (<code>qr</code> links and OCR <code>confidence</code>).</p>
+    <div class="codehead"><span>Screenshot of a text message</span><button class="btn copyc" type="button">Copy</button></div>
+    <pre><code class="ex">curl -X POST BASE/phish \
+  -H "Authorization: Bearer $UNMASK_KEY" \
+  -F "image=@scam-text.png"</code></pre>
+
+    <h2 class="sec" id="ai">AI second opinion</h2>
+    <p>When the server has an AI key, results that land in the gray zone get an extra AI review automatically. Add <code>"ai": true</code> to ask for a review on any scan. The review shows up as a finding with <code>id: "ai_review"</code>, plus an <code>ai</code> object (<code>verdict</code>, <code>confidence</code>, <code>reasons</code>). The AI can only raise a score, never lower it, so content written to trick the AI can't make itself look safe.</p>
+
+    <h2 class="sec" id="share">Share links</h2>
+    <p>Every scan response includes a <code>shareToken</code> that's valid for 30 minutes. <code>POST /api/v1/share</code> with <code>{"token": "..."}</code> returns a public <code>url</code> showing the verdict and findings (never the content) for 30 days. <code>GET /api/v1/share/{id}</code> returns the same data as JSON.</p>
+
     <p><code>GET /api/v1/scans?limit=25&amp;tool=phish&amp;before=2026-12-01T00:00:00Z</code> returns your saved results, newest first, with <code>next</code> for paging. History holds verdicts and finding titles only, never the scanned content.</p>
 
+    <h2 class="sec" id="trends">Public trends</h2>
+    <p><code>GET /api/v1/trends</code> needs no key and returns anonymous totals, daily counts for 14 days, the most common red flags, and the scam of the week. It's what the <a href="/trends">Trends</a> page uses.</p>
+
+    <h2 class="sec" id="email">Email forwarding (for site owners)</h2>
+    <p>People can forward suspicious emails, screenshots or documents to a scan address and get the verdict by reply. To set it up, point an inbound email service at one of these webhooks, with your <code>INBOUND_SECRET</code> as the token:</p>
+    <table class="params"><thead><tr><th>Endpoint</th><th>Use with</th></tr></thead><tbody>
+      <tr><td><code>POST /api/inbound/postmark?token=…</code></td><td>Postmark inbound webhooks (JSON)</td></tr>
+      <tr><td><code>POST /api/inbound/raw?token=…</code></td><td>Anything that can post the raw email (Cloudflare Email Workers, Mailgun, SendGrid Inbound Parse "raw")</td></tr>
+    </tbody></table>
+    <p>Emails forwarded as attachments include the original headers, so the SPF, DKIM and DMARC checks run. Inline forwards still get the link and content checks. Auto-replies and bounces are ignored to prevent loops, and each sender is limited to 20 scans a day by default.</p>
+
     <h2 class="sec" id="status">Health and features</h2>
-    <p><code>GET /api/v1/status</code> needs no key and returns <code>{"ok": true, "version": "1.0.0", "linkReputation": true}</code>.</p>
+    <p><code>GET /api/v1/status</code> needs no key and returns <code>{"ok": true, "version": "1.1.0", "linkReputation": true, "aiReview": true, "imageScanning": true}</code>.</p>
 
     <h2 class="sec" id="limits">Limits and errors</h2>
     <table class="params"><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>

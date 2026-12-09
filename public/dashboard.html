@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard · Unmask</title>
-<meta name="description" content="Your Unmask scan history, API keys and account settings.">
+<meta name="description" content="Your Unmask scan history, teams, alerts, API keys and account settings.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/common.js" defer></script>
@@ -17,32 +17,66 @@
   <div>
     <h1 id="hello">Your dashboard</h1>
     <p id="who">Loading…</p>
+    <div class="row mt14 wsrow">
+      <label for="ws" class="wslabel">Workspace</label>
+      <select id="ws" class="ws"></select>
+      <span class="small" id="wsRole"></span>
+    </div>
   </div>
   <div class="dstats" id="dstats"></div>
 </div></section>
 
+<section class="band pt0 hidden" id="fwdBand"><div class="wrap"><div class="fwdcard" id="fwdCard"></div></div></section>
+
 <section class="band"><div class="wrap">
   <div class="secrow">
-    <h2 class="sec">Scan history</h2>
-    <div class="row" id="filter" role="group" aria-label="Filter by tool">
-      <button class="btn on" type="button" data-t="">All</button>
-      <button class="btn" type="button" data-t="phish">Phish Check</button>
-      <button class="btn" type="button" data-t="xray">Prompt X-Ray</button>
+    <h2 class="sec" id="histTitle">Scan history</h2>
+    <div class="row">
+      <div class="row" id="filter" role="group" aria-label="Filter by tool">
+        <button class="btn on" type="button" data-t="">All</button>
+        <button class="btn" type="button" data-t="phish">Phish Check</button>
+        <button class="btn" type="button" data-t="xray">Prompt X-Ray</button>
+      </div>
+      <label class="sr" for="lvl">Risk level</label>
+      <select id="lvl" class="ws small-select"><option value="">Any risk</option><option value="high">High risk</option><option value="medium">Caution</option><option value="low">Low risk</option></select>
     </div>
   </div>
   <p class="sub">Results only. Unmask never stores the messages or files you scan.</p>
   <div class="scroll"><table class="stack" id="hist">
-    <thead><tr><th>When</th><th>Tool</th><th>What</th><th>Result</th><th class="num">Score</th><th>Top finding</th><th><span class="sr">Actions</span></th></tr></thead>
+    <thead><tr><th>When</th><th>Tool</th><th>What</th><th class="byCol">By</th><th>Result</th><th class="num">Score</th><th>Top finding</th><th><span class="sr">Actions</span></th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="empty mt14 hidden" id="histEmpty">No scans yet. Try <a href="/phish">Phish Check</a> or <a href="/xray">Prompt X-Ray</a> while logged in, and results show up here.</p>
-  <div class="row mt14"><button class="btn hidden" id="more" type="button">Load more</button><button class="btn danger" id="clearAll" type="button">Delete all history</button><span class="tiny" id="histStatus" role="status"></span></div>
+  <p class="empty mt14 hidden" id="histEmpty">No scans here yet. Try <a href="/phish">Phish Check</a> or <a href="/xray">Prompt X-Ray</a> while logged in, and results show up here.</p>
+  <div class="row mt14"><button class="btn hidden" id="more" type="button">Load more</button><a class="btn" id="csv" href="/api/scans.csv">Export CSV</a><button class="btn danger" id="clearAll" type="button">Delete all history</button><span class="tiny" id="histStatus" role="status"></span></div>
+</div></section>
+
+<section class="band pt0"><div class="wrap two">
+  <div class="panel" id="teamPanel">
+    <h2 class="sec">Team</h2>
+    <div id="teamBody" class="mt14"><p class="muted">Loading…</p></div>
+  </div>
+  <div class="panel">
+    <h2 class="sec">Alerts</h2>
+    <p class="sub">Get a message in Slack, Discord or any HTTPS webhook when a scan in this workspace is flagged.</p>
+    <form id="hookForm" class="hookform">
+      <label class="sr" for="hookUrl">Webhook address</label>
+      <input type="text" id="hookUrl" placeholder="https://hooks.slack.com/services/…" inputmode="url" autocomplete="off">
+      <div class="row">
+        <label class="sr" for="hookLevel">When to alert</label>
+        <select id="hookLevel" class="ws small-select"><option value="high">High risk only</option><option value="medium">Caution and high risk</option></select>
+        <button class="btn primary" type="submit">Add alert</button>
+      </div>
+    </form>
+    <div id="hookMsg"></div>
+    <ul class="keys" id="hooks"></ul>
+    <p class="tiny mt8">For Slack, create an "Incoming Webhook" in your workspace's app settings and paste its address here.</p>
+  </div>
 </div></section>
 
 <section class="band pt0"><div class="wrap two">
   <div class="panel">
     <h2 class="sec">API keys</h2>
-    <p class="sub">Connect Unmask to your own apps, mail filters or scripts. See the <a href="/docs">API docs</a>.</p>
+    <p class="sub">Connect Unmask to your own apps, mail filters or scripts. Keys save to the workspace they were made in. See the <a href="/docs">API docs</a>.</p>
     <form id="keyForm" class="row">
       <label class="sr" for="keyName">Key name</label>
       <input type="text" id="keyName" placeholder="Name, e.g. Help desk bot" maxlength="60" class="grow">
@@ -67,7 +101,7 @@
     </form>
     <details class="mt24 danger-zone">
       <summary>Delete account</summary>
-      <p class="small mt8">This permanently deletes your account, scan history and API keys.</p>
+      <p class="small mt8">This permanently deletes your account, personal history and API keys, and removes you from teams. Teams you own are deleted too.</p>
       <div id="delMsg"></div>
       <div class="field mt8"><label for="delPw">Confirm with your password</label><input type="password" id="delPw" autocomplete="current-password"></div>
       <button class="btn danger" id="delBtn" type="button">Delete my account</button>

@@ -20,3 +20,15 @@ services:
         sync: false
       - key: VIRUSTOTAL_KEY
         sync: false
+      - key: APP_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: INBOUND_SECRET
+        generateValue: true
+      - key: INBOUND_ADDRESS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

@@ -7,7 +7,12 @@ await migrate();
 const tidy = () => Promise.all([
   q('DELETE FROM sessions WHERE expires_at < now()'),
   q("DELETE FROM url_cache WHERE checked_at < now() - interval '7 days'"),
-  q("DELETE FROM api_usage WHERE day < current_date - 60")
+  q("DELETE FROM api_usage WHERE day < current_date - 60"),
+  q('DELETE FROM shares WHERE expires_at < now()'),
+  q("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'"),
+  q("DELETE FROM team_invites WHERE expires_at < now() - interval '1 day'"),
+  q('DELETE FROM inbound_senders WHERE day < current_date - 7'),
+  q("DELETE FROM scan_events WHERE created_at < now() - interval '400 days'")
 ]).catch(e => console.error('cleanup failed', e.message));
 tidy(); setInterval(tidy, 3600e3).unref();
 

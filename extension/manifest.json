@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Unmask",
+  "version": "1.0.0",
+  "description": "Check links and messages for phishing, and catch hidden AI instructions before you paste them into ChatGPT, Claude, Gemini or Copilot.",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Unmask" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["contextMenus", "storage"],
+  "options_page": "options.html",
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*", "https://gemini.google.com/*", "https://copilot.microsoft.com/*", "https://www.perplexity.ai/*"],
+    "js": ["pasteguard.js"],
+    "run_at": "document_idle"
+  }]
+}

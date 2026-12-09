@@ -4,6 +4,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { config } from './config.js';
 
+// IDs are bigint columns; return them as plain numbers (they stay far below 2^53).
+pg.types.setTypeParser(20, v => Number.parseInt(v, 10));
+
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   ssl: config.databaseSsl ? { rejectUnauthorized: false } : undefined,

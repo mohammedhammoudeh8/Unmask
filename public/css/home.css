@@ -46,3 +46,8 @@
 .teams pre{margin:0;border:1px solid rgb(255 255 255/.12)}
 .why h3{font-size:19px;margin-bottom:6px}
 .why p{color:var(--soft)}
+.ways{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}
+.way{display:block;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.way:hover{border-color:var(--uv)}
+.way h3{font-size:19px;margin-bottom:6px;color:var(--uv)}
+.way p{color:var(--soft);font-size:15px}

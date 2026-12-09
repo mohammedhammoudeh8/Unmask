@@ -29,10 +29,10 @@ export async function endSession(req, res) {
   res.clearCookie(COOKIE, { path: '/' });
 }
 
-export async function createApiKey(userId, name) {
+export async function createApiKey(userId, name, teamId = null) {
   const key = 'um_live_' + token(24);
-  const row = (await q('INSERT INTO api_keys (user_id, name, prefix, key_hash) VALUES ($1, $2, $3, $4) RETURNING id, name, prefix, created_at',
-    [userId, name, key.slice(0, 12), sha256(key)])).rows[0];
+  const row = (await q('INSERT INTO api_keys (user_id, name, prefix, key_hash, team_id) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, prefix, created_at, team_id',
+    [userId, name, key.slice(0, 12), sha256(key), teamId])).rows[0];
   return { ...row, key };
 }
 
@@ -42,15 +42,15 @@ export async function identify(req, res, next) {
     req.user = null; req.apiKey = null; req.via = 'anonymous';
     const bearer = (req.get('authorization') || '').match(/^Bearer\s+(\S+)$/i)?.[1] || req.get('x-api-key');
     if (bearer) {
-      const k = (await q(`SELECT k.id, k.user_id, u.email, u.name FROM api_keys k JOIN users u ON u.id = k.user_id
+      const k = (await q(`SELECT k.id, k.user_id, k.team_id, u.email, u.name FROM api_keys k JOIN users u ON u.id = k.user_id
                           WHERE k.key_hash = $1 AND k.revoked_at IS NULL`, [sha256(bearer)])).rows[0];
       if (!k) return res.status(401).json({ error: 'Invalid or revoked API key.' });
-      req.user = { id: k.user_id, email: k.email, name: k.name }; req.apiKey = { id: k.id }; req.via = 'api';
+      req.user = { id: k.user_id, email: k.email, name: k.name, active_team_id: k.team_id }; req.apiKey = { id: k.id, team_id: k.team_id }; req.via = 'api';
       return next();
     }
     const t = req.cookies?.[COOKIE];
     if (t) {
-      const u = (await q(`SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id
+      const u = (await q(`SELECT u.id, u.email, u.name, u.active_team_id FROM sessions s JOIN users u ON u.id = s.user_id
                           WHERE s.id = $1 AND s.expires_at > now()`, [sha256(t)])).rows[0];
       if (u) { req.user = u; req.via = 'session'; }
     }

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="stylesheet" href="ui.css"></head>
+<body class="popup">
+  <header><img src="icons/48.png" alt="" width="24" height="24"><b>Unmask</b></header>
+  <label for="text">Paste a suspicious message, link or text</label>
+  <textarea id="text" rows="7" placeholder="Paste here…"></textarea>
+  <div class="row">
+    <button id="phish" class="primary" type="button">Check for phishing</button>
+    <button id="xray" type="button">Scan for hidden AI text</button>
+  </div>
+  <p class="tip">Tip: right-click any link or selected text to check it. On ChatGPT, Claude, Gemini and Copilot, Unmask warns you if pasted text hides instructions.</p>
+  <p class="foot"><a href="options.html" target="_blank">Settings</a></p>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

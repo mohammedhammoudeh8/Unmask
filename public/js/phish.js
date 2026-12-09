@@ -33,13 +33,16 @@ Track it anytime at https://www.amazon.com/gp/your-account/order-history
 Thanks for shopping with us.`]
   ];
   const ta = $('#msg'), go = $('#go');
-  let last = null, sentText = '';
+  let last = null, sentText = '', image = null;
   $('#samples').innerHTML = SAMPLES.map((s, i) => `<button class="btn" type="button" data-i="${i}">${esc(s[0])}</button>`).join('');
 
-  U.me.then(({ user, reputation }) => {
+  U.me.then(({ user, reputation, ai, inboundAddress }) => {
     if (reputation) $('#repOpt').classList.remove('hidden');
+    if (ai) $('#aiOpt').classList.remove('hidden');
     if (user) $('#saveOpt').classList.remove('hidden');
+    if (inboundAddress) $('#fwdHint').innerHTML = `Or just forward a suspicious email to <b>${esc(inboundAddress)}</b> and get the verdict by reply.`;
   });
+  U.shareBox(() => last?.shareToken);
 
   function render(r) {
     U.renderVerdict(r, '20fr 30fr 50fr');
@@ -47,8 +50,8 @@ Thanks for shopping with us.`]
     const sender = { failed: 'Failed', checked: 'Checked', partial: 'Partial', not_provided: 'No headers' }[r.sender.state];
     const linkStat = r.reputation?.checked ? `${r.reputation.checked} checked` : r.links.length;
     U.renderStats([[c.high, 'high-risk flags'], [c.medium + c.low, 'other warnings'], [linkStat, r.links.length === 1 ? 'link' : 'links'], [sender, 'sender check']]);
-    const goods = [...r.goodSigns];
-    if (r.sender.state === 'not_provided' && sentText.length > 200 && /@/.test(sentText) === false) goods.push({ title: 'Tip: add the email headers', explanation: 'Paste the full original message (Gmail: ⋮ → Show original) so the sender can be verified.' });
+    const goods = [...(r.goodSigns || [])];
+    if (r.ai?.skipped) goods.push({ title: 'AI review skipped', explanation: `The AI second opinion didn't run (${r.ai.skipped}). The other checks are unaffected.` });
     U.renderFindings(r.findings, goods);
     let out = '', pos = 0;
     for (const [s, e, sev] of r.highlights) { if (s < pos) continue; out += esc(sentText.slice(pos, s)) + `<mark class="${sev}">${esc(sentText.slice(s, e))}</mark>`; pos = e; }
@@ -56,13 +59,21 @@ Thanks for shopping with us.`]
   }
 
   async function run() {
-    const text = ta.value;
     $('#err').innerHTML = '';
-    if (!text.trim()) { $('#status').textContent = 'Paste a message first.'; ta.focus(); return; }
-    U.busy(go, true, 'Checking…');
+    const isSample = !image && SAMPLES.some(x => x[1] === ta.value);
+    const save = $('#save').checked && !isSample, ai = $('#ai').checked;
+    let req;
+    if (image) {
+      const f = new FormData(); f.append('image', image); f.append('save', String(save)); f.append('ai', String(ai)); f.append('checkLinks', String($('#checkLinks').checked));
+      req = { method: 'POST', form: f };
+    } else if (ta.value.trim()) {
+      sentText = ta.value;
+      req = { method: 'POST', body: { text: ta.value, checkLinks: $('#checkLinks').checked, save, ai } };
+    } else { $('#status').textContent = 'Paste a message or upload a screenshot first.'; ta.focus(); return; }
+    U.busy(go, true, image ? 'Reading screenshot…' : ai ? 'Checking with AI…' : 'Checking…');
     try {
-      sentText = text;
-      last = await U.api('/api/v1/phish', { method: 'POST', body: { text, checkLinks: $('#checkLinks').checked, save: $('#save').checked && !SAMPLES.some(x => x[1] === text) } });
+      last = await U.api('/api/v1/phish', req);
+      if (image) { sentText = last.text || ''; ta.value = sentText; image = null; $('#imgpill').textContent = last.extracted?.qr?.length ? `Read the screenshot and ${last.extracted.qr.length} QR code${last.extracted.qr.length > 1 ? 's' : ''}.` : 'Read the text from your screenshot. Check it below.'; }
       render(last);
       $('#status').textContent = last.scanId ? 'Saved to your history.' : '';
       if (matchMedia('(max-width:899px)').matches) $('#vword').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -70,19 +81,37 @@ Thanks for shopping with us.`]
     finally { U.busy(go, false); }
   }
 
+  function setImage(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { $('#imgpill').textContent = 'That is not an image. Use a PNG, JPG or WebP screenshot.'; return; }
+    if (f.size > 10 * 1024 * 1024) { $('#imgpill').textContent = 'That image is over 10 MB.'; return; }
+    image = f; $('#imgpill').textContent = `${f.name}: reading text and QR codes…`;
+    document.querySelectorAll('#samples .btn').forEach(x => x.classList.remove('on'));
+    run();
+  }
+
   go.addEventListener('click', run);
+  ta.addEventListener('input', () => { image = null; });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); });
+  $('#img').addEventListener('change', e => { setImage(e.target.files[0]); e.target.value = ''; });
+  ta.addEventListener('dragover', e => { e.preventDefault(); ta.classList.add('drag'); });
+  ta.addEventListener('dragleave', () => ta.classList.remove('drag'));
+  ta.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); ta.classList.remove('drag'); setImage(f); } });
+  // Pasting a screenshot straight from the clipboard works too.
+  ta.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); setImage(f); } });
   $('#samples').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    document.querySelectorAll('#samples .btn').forEach(x => x.classList.toggle('on', x === b));
+    image = null; document.querySelectorAll('#samples .btn').forEach(x => x.classList.toggle('on', x === b));
     ta.value = SAMPLES[+b.dataset.i][1]; run();
   });
-  $('#clear').addEventListener('click', () => { ta.value = ''; ta.focus(); document.querySelectorAll('#samples .btn').forEach(x => x.classList.remove('on')); });
+  $('#clear').addEventListener('click', () => { ta.value = ''; image = null; $('#imgpill').textContent = ''; ta.focus(); document.querySelectorAll('#samples .btn').forEach(x => x.classList.remove('on')); });
   $('#copy').addEventListener('click', () => {
     if (!last) { $('#status').textContent = 'Nothing to copy yet.'; return; }
     const t = `Unmask Phish Check: ${last.verdict.label} (${last.score}/100)\n\n` + last.findings.map(f => `- [${f.severity.toUpperCase()}] ${f.title}${f.evidence ? ' (' + f.evidence + ')' : ''}`).join('\n');
     U.copy(t, $('#status'));
   });
-  // Open with an example already checked, so first-time visitors see how it works.
-  if (!location.hash) { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
+
+  const handed = U.takeHashText();
+  if (handed) { ta.value = handed; run(); }
+  else { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
 })();

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared result · Unmask</title>
+<meta name="description" content="A scan result shared from Unmask.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/share.js" defer></script>
+</head>
+<body data-page="share">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1 id="stitle">Shared result</h1>
+  <p id="smeta">Loading…</p>
+</div></section>
+<section class="band"><div class="wrap work">
+  <div class="panel verdict">
+    <div class="vhead"><h2 class="vword" id="vword">…</h2><div class="score" id="score"></div></div>
+    <p class="muted" id="vsub"></p>
+    <div><div class="meter"><i></i><i></i><i></i><span class="pin" id="pin"></span></div></div>
+    <div class="scale" id="scale"><span>Low risk</span><span>Suspicious</span><span>High risk</span></div>
+    <ul class="flags" id="flags"></ul>
+  </div>
+  <div class="panel">
+    <h2 class="sec">About this page</h2>
+    <p class="mt8">Someone checked a message or file with <a href="/">Unmask</a> and shared the result. The page shows the verdict and the red flags found. The original message or file isn't stored or shown.</p>
+    <p class="mt14">Got something suspicious yourself?</p>
+    <div class="row mt8"><a class="btn primary" href="/phish">Check a message</a><a class="btn" href="/xray">Scan a file for AI attacks</a></div>
+    <p class="tiny mt24">Shared results expire after 30 days. Unmask's checks lower risk but can't guarantee anything is safe.</p>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

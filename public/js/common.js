@@ -24,7 +24,7 @@
   const bar = document.getElementById('bar');
   if (bar) {
     bar.className = 'bar';
-    bar.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}Unmask</a><nav class="nav" aria-label="Main">${link('/phish', 'Phish Check', 'phish')}${link('/xray', 'Prompt X-Ray', 'xray')}${link('/docs', 'API', 'docs')}<span id="navUser"></span></nav></div>`;
+    bar.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}Unmask</a><nav class="nav" aria-label="Main">${link('/phish', 'Phish Check', 'phish')}${link('/xray', 'Prompt X-Ray', 'xray')}${link('/trends', 'Trends', 'trends')}${link('/docs', 'API', 'docs')}<span id="navUser"></span></nav></div>`;
     U.me.then(({ user }) => {
       const nu = document.getElementById('navUser');
       nu.outerHTML = user ? link('/dashboard', 'Dashboard', 'dashboard') + '<a href="#" id="logout">Log out</a>' : link('/login', 'Log in', 'login') + link('/signup', 'Sign up free', 'signup', 'cta');
@@ -35,7 +35,7 @@
   const foot = document.getElementById('foot');
   if (foot) {
     foot.className = 'foot';
-    foot.innerHTML = `<div class="wrap"><span class="grow">© ${new Date().getFullYear()} Unmask. Pattern-based checks lower risk but can't guarantee a message or file is safe.</span><a href="/phish">Phish Check</a><a href="/xray">Prompt X-Ray</a><a href="/docs">API docs</a><a href="/privacy">Privacy</a></div>`;
+    foot.innerHTML = `<div class="wrap"><span class="grow">© ${new Date().getFullYear()} Unmask. Pattern-based checks lower risk but can't guarantee a message or file is safe.</span><a href="/phish">Phish Check</a><a href="/xray">Prompt X-Ray</a><a href="/trends">Trends</a><a href="/extension">Browser extension</a><a href="/docs">API docs</a><a href="/privacy">Privacy</a></div>`;
   }
 
   // Result rendering shared by both tools
@@ -58,6 +58,28 @@
     try { await navigator.clipboard.writeText(text); statusEl.textContent = 'Copied.'; }
     catch { statusEl.textContent = "Your browser blocked copying. Select the text and copy it manually."; }
     setTimeout(() => { statusEl.textContent = ''; }, 3000);
+  };
+  // Share button: turns the last result into a public link (verdict and findings only).
+  U.shareBox = (getToken) => {
+    const box = document.getElementById('shareBox'); if (!box) return;
+    box.innerHTML = '<button class="btn" type="button" id="shareBtn">Share result</button><span class="small" id="shareOut"></span>';
+    document.getElementById('shareBtn').addEventListener('click', async e => {
+      const out = document.getElementById('shareOut'), token = getToken();
+      if (!token) { out.textContent = 'Run a scan first.'; return; }
+      U.busy(e.currentTarget, true, 'Creating link…');
+      try {
+        const d = await U.api('/api/v1/share', { method: 'POST', body: { token } });
+        out.innerHTML = `<input type="text" readonly class="sharelink" value="${U.esc(d.url)}" aria-label="Share link"> <button class="btn" type="button" id="copyShare">Copy</button> <span class="tiny">Shows the verdict and findings only. Expires in 30 days.</span>`;
+        document.getElementById('copyShare').addEventListener('click', () => U.copy(d.url, document.querySelector('#shareOut .tiny')));
+      } catch (err) { out.textContent = err.message; }
+      finally { U.busy(document.getElementById('shareBtn'), false); }
+    });
+  };
+  // Text handed over by the browser extension arrives in the URL fragment (never sent to the server until you scan).
+  U.takeHashText = () => {
+    const m = location.hash.match(/^#text=(.*)$/s); if (!m) return null;
+    history.replaceState(null, '', location.pathname);
+    try { return decodeURIComponent(m[1]); } catch { return null; }
   };
   U.when = d => new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 })();

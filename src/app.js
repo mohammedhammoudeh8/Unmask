@@ -8,6 +8,9 @@ import { identify, csrf } from './auth.js';
 import authRoutes from './routes/auth.js';
 import scanRoutes from './routes/scan.js';
 import accountRoutes from './routes/account.js';
+import { teams as teamRoutes, alerts as alertRoutes } from './routes/teams.js';
+import inboundRoutes from './routes/inbound.js';
+import { extensionZip } from './extension.js';
 
 const pub = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -37,6 +40,9 @@ export function createApp() {
     next();
   });
 
+  // Email provider webhooks: own body parser (bigger limit), no cookies, authenticated by a secret token.
+  app.use('/api/inbound', inboundRoutes);
+
   app.use(cookieParser());
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: false, limit: '2mb' }));
@@ -46,8 +52,12 @@ export function createApp() {
   app.use('/api/v1', scanRoutes);
   app.use('/api/v1', accountRoutes); // GET /api/v1/scans works with an API key too
   app.use('/api', accountRoutes);
+  app.use('/api/teams', teamRoutes);
+  app.use('/api/alerts', alertRoutes);
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
+  app.get('/downloads/unmask-extension.zip', extensionZip);
+  app.get('/r/:id', (req, res) => res.sendFile(path.join(pub, 'share.html')));
   app.use(express.static(pub, { extensions: ['html'], maxAge: config.isProd ? '1h' : 0 }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'No such endpoint. See /docs.' }));
   app.use((req, res) => res.status(404).sendFile(path.join(pub, '404.html')));

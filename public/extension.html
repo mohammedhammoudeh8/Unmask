@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser extension · Unmask</title>
+<meta name="description" content="The Unmask browser extension: check links in one right-click, and get warned before pasting hidden AI instructions into ChatGPT, Claude, Gemini or Copilot.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+</head>
+<body data-page="extension">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Unmask in your browser</h1>
+  <p>Right-click any link or text to check it for phishing. Paste into ChatGPT, Claude, Gemini or Copilot and Unmask warns you first if the text hides instructions or invisible characters.</p>
+  <div class="row mt24"><a class="btn primary" href="/downloads/unmask-extension.zip">Download for Chrome and Edge</a></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="panel">
+    <h2 class="sec">Install it</h2>
+    <ol class="steps">
+      <li>Download the zip above and unzip it. You'll get a folder called <code>unmask-extension</code>.</li>
+      <li>In Chrome, go to <code>chrome://extensions</code> (in Edge, <code>edge://extensions</code>).</li>
+      <li>Turn on <b>Developer mode</b> (top right in Chrome, left side in Edge).</li>
+      <li>Click <b>Load unpacked</b> and choose the <code>unmask-extension</code> folder.</li>
+      <li>Pin Unmask from the puzzle-piece menu so it's one click away.</li>
+    </ol>
+    <p class="tiny mt14">The download is already set up to use this site, so there's nothing to configure.</p>
+  </div>
+  <div class="panel">
+    <h2 class="sec">What it does</h2>
+    <ul class="ticks2">
+      <li><b>Right-click a link</b> → "Check this link with Unmask" opens Phish Check with it.</li>
+      <li><b>Select text</b> → check it for phishing, or scan it for hidden AI instructions.</li>
+      <li><b>Paste guard</b> on AI chat sites: if pasted text hides Unicode tag characters, zero-width characters or commands like "ignore previous instructions", Unmask stops the paste and lets you paste a clean version.</li>
+      <li><b>Private.</b> The paste guard runs on your computer. Text only reaches Unmask when you choose to scan it.</li>
+    </ul>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

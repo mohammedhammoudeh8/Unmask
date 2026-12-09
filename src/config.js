@@ -14,5 +14,18 @@ export const config = {
   virusTotalKey: env.VIRUSTOTAL_KEY || '',
   apiDailyQuota: Number(env.API_DAILY_QUOTA || 500),
   maxUploadMb: Number(env.MAX_UPLOAD_MB || 10),
-  maxTextChars: 200_000
+  maxTextChars: 200_000,
+  // Public address of the site, used in emailed links. Required in production so links can't be spoofed via the Host header.
+  appUrl: (env.APP_URL || '').replace(/\/$/, ''),
+  // Email (Resend). Without a key, emails are printed to the server log instead.
+  resendKey: env.RESEND_API_KEY || '',
+  mailFrom: env.MAIL_FROM || 'Unmask <onboarding@resend.dev>',
+  // Email-forwarding scanner
+  inboundSecret: env.INBOUND_SECRET || '',
+  inboundAddress: env.INBOUND_ADDRESS || '',
+  inboundDailyLimit: Number(env.INBOUND_DAILY_LIMIT || 20),
+  // AI second opinion (Anthropic). Leave blank to turn it off.
+  anthropicKey: env.ANTHROPIC_API_KEY || '',
+  aiModel: env.AI_MODEL || 'claude-haiku-5-5',
+  aiHourlyLimit: Number(env.AI_HOURLY_LIMIT || 20)
 };

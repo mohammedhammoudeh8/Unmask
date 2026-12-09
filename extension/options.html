@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Unmask settings</title><link rel="stylesheet" href="ui.css"></head>
+<body class="options">
+  <h1>Unmask settings</h1>
+  <label for="site">Your Unmask site address</label>
+  <input id="site" type="url" placeholder="https://your-unmask-site.onrender.com">
+  <label class="check"><input type="checkbox" id="guard" checked> Warn me when text I paste into AI chat sites hides instructions or invisible characters</label>
+  <button id="save" class="primary" type="button">Save</button> <span id="status"></span>
+  <p class="tip">Unmask checks pasted text on your own computer. Nothing is sent anywhere unless you choose "Scan in Unmask".</p>
+  <script src="options.js" type="module"></script>
+</body>
+</html>
