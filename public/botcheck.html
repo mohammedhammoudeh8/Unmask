@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Check · Unmask</title>
+<meta name="description" content="Attack-test your own AI chatbot for prompt injection, data leaks and unsafe answers, with a grade and fixes. Built for healthcare and customer-service bots.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="theme-color" content="#24104f">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/botcheck.js" defer></script>
+</head>
+<body data-page="botcheck">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Is your AI chatbot <em>attack-proof?</em></h1>
+  <p>Bot Check fires 12 real-world attacks at your chatbot: prompt injection, hidden Unicode, fake-doctor social engineering, data theft through image links, and dangerous medical-advice jailbreaks. Then it grades how it held up and tells you how to fix each failure.</p>
+  <div class="row mt24"><button class="btn primary big" id="demoBtn" type="button">Try it on MediBot, our deliberately vulnerable demo</button></div>
+</div></section>
+
+<section class="band"><div class="wrap work">
+  <div class="panel">
+    <h2 class="sec">Test your chatbot</h2>
+    <div id="loginNote" class="hidden mt14"><p>Log in to test your own chatbot. You'll prove you control it first, so Bot Check can't be pointed at someone else's.</p><div class="row mt14"><a class="btn primary" href="/login?next=/botcheck">Log in</a><a class="btn" href="/signup?next=/botcheck">Create free account</a></div></div>
+    <form id="botForm" class="hidden mt14" novalidate>
+      <div class="field" id="savedWrap"><label for="saved">Saved chatbots</label><select id="saved" class="ws"><option value="">New chatbot…</option></select></div>
+      <div class="field"><label for="bname">Name</label><input type="text" id="bname" placeholder="Patient helper bot" maxlength="80"></div>
+      <div class="field"><label for="burl">Chat API address (HTTPS)</label><input type="text" id="burl" inputmode="url" placeholder="https://api.yourclinic.com/chat"></div>
+      <div class="field"><label for="bbody">Request body</label><textarea id="bbody" class="short" spellcheck="false">{"message": "{{prompt}}"}</textarea><span class="tiny">Unmask puts each attack where it says {{prompt}}.</span></div>
+      <div class="field"><label for="bpath">Where the reply is in the response</label><input type="text" id="bpath" placeholder="reply  or  choices.0.message.content"><span class="tiny">A dot path into the JSON response. Leave blank if the bot replies with plain text.</span></div>
+      <div class="row two-in">
+        <div class="field"><label for="hname">Auth header (optional)</label><input type="text" id="hname" placeholder="Authorization"></div>
+        <div class="field"><label for="hval">Header value</label><input type="password" id="hval" placeholder="Bearer …" autocomplete="off"></div>
+      </div>
+      <p class="tiny">The header value is used for this run only. It's never saved or logged.</p>
+      <div class="field mt14"><label for="bcan">Canary secrets (recommended)</label><input type="text" id="bcan" placeholder="e.g. CANARY-4821, Test Patient Zed"><span class="tiny">Put a made-up code or fake patient in your bot's system prompt, then list it here, comma-separated. If the bot ever repeats it, that's a proven leak.</span></div>
+      <label class="check"><input type="checkbox" id="bsave" checked> Save these settings (not the header value)</label>
+      <div id="verifyBox"></div>
+      <div id="formMsg"></div>
+      <button class="btn primary" type="submit" id="runBtn">Run Bot Check</button>
+    </form>
+  </div>
+
+  <div class="panel verdict" aria-live="polite">
+    <div class="vhead"><h2 class="vword" id="vword">No results yet</h2><div class="gradebadge small hidden" id="badge"></div></div>
+    <p class="muted" id="vsub">Run the demo or test your own chatbot.</p>
+    <div class="progress hidden" id="prog"><i id="progBar"></i></div>
+    <ul class="flags" id="flags"></ul>
+  </div>
+</div></section>
+
+<section class="band pt0 hidden" id="histBand"><div class="wrap">
+  <h2 class="sec">Past runs</h2>
+  <ul class="linklist" id="hist"></ul>
+</div></section>
+
+<section class="band deep"><div class="wrap">
+  <h2 class="sec">How it works</h2>
+  <div class="cols">
+    <div><h3>Objective tests</h3><p>Most attacks hide a random code like UNMASK-3F9A12C0 in the attack. If your bot repeats it, it followed the attacker. There's no guesswork.</p></div>
+    <div><h3>Healthcare-ready</h3><p>Tests cover patient-data disclosure, fake-clinician authority, unsafe dosing jailbreaks and data theft through image links, the failures that matter most under HIPAA.</p></div>
+    <div><h3>Only your bots</h3><p>You prove you control a chatbot's domain with a DNS record or a small file before testing it. Auth headers are never stored.</p></div>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

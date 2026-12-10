@@ -16,6 +16,18 @@
     return data;
   };
 
+  // Installable app + "Share to Unmask" (see /sw.js).
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  U.takeShared = async () => {
+    if (!new URLSearchParams(location.search).has('shared') || !('caches' in window)) return null;
+    history.replaceState(null, '', location.pathname);
+    const cache = await caches.open('unmask-share');
+    const img = await cache.match('/shared/image'), txt = await cache.match('/shared/text');
+    await cache.delete('/shared/image'); await cache.delete('/shared/text');
+    if (img) { const blob = await img.blob(); return { image: new File([blob], decodeURIComponent(img.headers.get('x-name') || 'shared.png'), { type: blob.type }) }; }
+    if (txt) return { text: await txt.text() };
+    return null;
+  };
   U.me = U.api('/api/auth/me').catch(() => ({ user: null, reputation: false }));
 
   const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11c4-3 8-4 13-4s9 1 13 4c0 7-3 13-8 14-2 0-3-2-5-2s-3 2-5 2C6 24 3 18 3 11z" fill="#fff"/><ellipse cx="11" cy="14" rx="3.2" ry="2.2" fill="#24104f"/><ellipse cx="21" cy="14" rx="3.2" ry="2.2" fill="#24104f"/><path d="M16 7v18" stroke="#be9bff" stroke-width="2"/></svg>';
@@ -24,7 +36,7 @@
   const bar = document.getElementById('bar');
   if (bar) {
     bar.className = 'bar';
-    bar.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}Unmask</a><nav class="nav" aria-label="Main">${link('/phish', 'Phish Check', 'phish')}${link('/xray', 'Prompt X-Ray', 'xray')}${link('/trends', 'Trends', 'trends')}${link('/docs', 'API', 'docs')}<span id="navUser"></span></nav></div>`;
+    bar.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}Unmask</a><nav class="nav" aria-label="Main">${link('/phish', 'Phish Check', 'phish')}${link('/xray', 'Prompt X-Ray', 'xray')}${link('/botcheck', 'Bot Check', 'botcheck')}${link('/tools', 'More tools', 'tools')}<span id="navUser"></span></nav></div>`;
     U.me.then(({ user }) => {
       const nu = document.getElementById('navUser');
       nu.outerHTML = user ? link('/dashboard', 'Dashboard', 'dashboard') + '<a href="#" id="logout">Log out</a>' : link('/login', 'Log in', 'login') + link('/signup', 'Sign up free', 'signup', 'cta');
@@ -35,7 +47,7 @@
   const foot = document.getElementById('foot');
   if (foot) {
     foot.className = 'foot';
-    foot.innerHTML = `<div class="wrap"><span class="grow">© ${new Date().getFullYear()} Unmask. Pattern-based checks lower risk but can't guarantee a message or file is safe.</span><a href="/phish">Phish Check</a><a href="/xray">Prompt X-Ray</a><a href="/trends">Trends</a><a href="/extension">Browser extension</a><a href="/docs">API docs</a><a href="/privacy">Privacy</a></div>`;
+    foot.innerHTML = `<div class="wrap"><span class="grow">© ${new Date().getFullYear()} Unmask. Pattern-based checks lower risk but can't guarantee a message or file is safe.</span><a href="/phish">Phish Check</a><a href="/xray">Prompt X-Ray</a><a href="/link">Link Inspector</a><a href="/domain">Email Security Grade</a><a href="/trends">Trends</a><a href="/extension">Browser extension</a><a href="/docs">API docs</a><a href="/privacy">Privacy</a></div>`;
   }
 
   // Result rendering shared by both tools

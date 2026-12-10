@@ -13,6 +13,8 @@ import { askAi, aiFinding, shouldReview, aiEnabled } from '../ai.js';
 import { teamScope, rememberResult, recall, createShare, logEvent, fireAlerts } from '../services.js';
 import { baseUrl } from '../mailer.js';
 import { trends } from '../trends.js';
+import { addLinkIntel, inspectLink, judgeLink } from '../linkinfo.js';
+import { gradeDomain, normalizeDomain } from '../domaingrade.js';
 
 const r = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 } });
@@ -67,6 +69,9 @@ export async function runPhish(text, { checkLinks = true, ai = false, budgetKey 
     result = { ...result, ...finalize(sortFindings(findings), {}) };
     result.highlights.sort((a, b) => a[0] - b[0]);
   }
+  // Domain age and certificate checks. These don't visit the link itself, so they can't tip off a scammer.
+  const intel = await addLinkIntel(result).catch(() => []);
+  if (intel.length) result = { ...result, ...finalize(sortFindings([...result.findings, ...intel]), {}) };
   return withAi('phish', result, text, { force: ai, budgetKey });
 }
 
@@ -110,7 +115,7 @@ const getText = body => {
   return t;
 };
 
-r.get('/status', (req, res) => res.json({ ok: true, version: '1.1.0', linkReputation: reputationEnabled(), aiReview: aiEnabled(), imageScanning: true }));
+r.get('/status', (req, res) => res.json({ ok: true, version: '1.2.0', linkReputation: reputationEnabled(), aiReview: aiEnabled(), imageScanning: true }));
 
 r.post('/phish', anonLimit, upload.single('image'), apiQuota, async (req, res, next) => {
   try {
@@ -155,6 +160,39 @@ r.get('/share/:id', async (req, res, next) => {
   try {
     const row = (await q('SELECT tool, result, created_at, expires_at FROM shares WHERE id = $1 AND expires_at > now()', [String(req.params.id).slice(0, 40)])).rows[0];
     row ? res.json(row) : res.status(404).json({ error: 'This shared result has expired or never existed.' });
+  } catch (e) { next(e); }
+});
+
+// Link inspector: actually follows the link (on request only) and reports where it ends up.
+const linkLimit = rateLimit({ windowMs: 60e3, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, skip: req => req.via === 'api', message: { error: 'Slow down a little. Try again in a minute.' } });
+r.post('/link', linkLimit, apiQuota, async (req, res, next) => {
+  try {
+    const raw = String(req.body?.url || '').trim().slice(0, 2000);
+    if (!raw) throw new UserError('Send the link to inspect in a "url" field.');
+    const info = await inspectLink(raw);
+    const urls = [...new Set(info.hops.map(h => h.url))];
+    const rep = await checkUrls(urls).catch(() => ({}));
+    const worst = Object.values(rep).find(x => x.status === 'malicious') || Object.values(rep).find(x => x.status === 'suspicious') || null;
+    const verdict = judgeLink(info, worst);
+    const result = { tool: 'link', ...info, reputation: worst, reputationEnabled: reputationEnabled(), verdict: { level: verdict.level, label: verdict.label }, findings: verdict.flags };
+    logEvent('link', req.via === 'api' ? 'api' : 'web', { verdict: { level: verdict.level }, score: verdict.level === 'high' ? 80 : verdict.level === 'medium' ? 35 : 0, findings: verdict.flags.map(f => ({ id: f.title.toLowerCase().replace(/[^a-z]+/g, '_').slice(0, 40) })) });
+    res.json(result);
+  } catch (e) { next(e); }
+});
+
+// Domain email-security grade (public, cached 10 minutes per domain).
+const gradeCache = new Map();
+r.get('/domain', linkLimit, apiQuota, async (req, res, next) => {
+  try {
+    const d = normalizeDomain(req.query.d || req.query.domain);
+    if (!d) throw new UserError('Enter a domain name, like example.com');
+    const hit = gradeCache.get(d);
+    if (hit && Date.now() - hit.at < 10 * 60e3) return res.json(hit.data);
+    let data;
+    try { data = await gradeDomain(d); }
+    catch (e) { throw new UserError(e.code === 'NXDOMAIN' ? `${d} doesn't exist. Check the spelling.` : e.code === 'ETIMEOUT' ? 'DNS lookups for that domain timed out. Try again.' : "Couldn't look up that domain's DNS records."); }
+    gradeCache.set(d, { at: Date.now(), data }); if (gradeCache.size > 500) gradeCache.delete(gradeCache.keys().next().value);
+    res.json(data);
   } catch (e) { next(e); }
 });
 

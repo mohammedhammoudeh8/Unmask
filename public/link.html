@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Inspector · Unmask</title>
+<meta name="description" content="Find out where a link really goes before you click it: redirects, domain age, certificate, login forms and threat lists.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="theme-color" content="#24104f">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/link.js" defer></script>
+</head>
+<body data-page="tools">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Where does this link <em>really</em> go?</h1>
+  <p>Paste a link and Unmask follows it from our server, so your device never touches it. You'll see every redirect, the final website, how old it is, and whether it asks for a password.</p>
+  <form id="linkForm" class="bigform mt24"><label class="sr" for="url">Link to inspect</label><input type="text" id="url" inputmode="url" autocomplete="off" placeholder="https://bit.ly/… or paypal-secure-login.top"><button class="btn primary" type="submit" id="go">Inspect link</button></form>
+  <p class="small mt8">Heads up: visiting a link can let its owner know someone opened it. Unmask visits from its own server, never from yours.</p>
+</div></section>
+<section class="band"><div class="wrap work">
+  <div class="panel verdict" aria-live="polite">
+    <div class="vhead"><h2 class="vword" id="vword">Paste a link above</h2></div>
+    <p class="muted" id="vsub">Try a shortened link from a text you weren't expecting.</p>
+    <div id="err"></div>
+    <ul class="flags" id="flags"></ul>
+  </div>
+  <div class="panel">
+    <h2 class="sec">The journey</h2>
+    <ol class="chain mt14" id="chain"><li class="empty">Each stop the link makes shows up here.</li></ol>
+    <dl class="facts mt14" id="facts"></dl>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

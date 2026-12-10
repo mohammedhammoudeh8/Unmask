@@ -40,6 +40,18 @@ const legitFor = (h, k) => BRANDS[k].some(d => h === d || h.endsWith('.' + d));
 const anyLegit = h => Object.keys(BRANDS).some(k => legitFor(h, k));
 const brandInHost = h => { const t = h.split(/[.-]/); return Object.keys(BRANDS).find(k => !legitFor(h, k) && t.some(x => x === k || (k.length >= 5 && x.includes(k)))); };
 const lookalike = h => { const lab = regDom(h).split('.')[0]; const n = norm(lab); return Object.keys(BRANDS).find(k => !legitFor(h, k) && lab !== k && (n === k || (k.length >= 5 && lev(lab, k) <= (k.length >= 8 ? 2 : 1)))); };
+export const isOfficial = anyLegit;
+// Risk of a single hostname on its own (used by the link inspector).
+export function hostRisk(h) {
+  h = String(h || '').toLowerCase();
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return { title: 'Goes to a bare IP address', explanation: 'Legitimate companies link to their own named website, not a string of numbers.' };
+  if (h.includes('xn--')) return { title: 'Uses disguised characters', explanation: 'The address contains foreign letters that can look identical to normal ones.' };
+  const b = brandInHost(h);
+  if (b) return { title: `Pretends to be ${LABEL[b] || b}`, explanation: `This goes to ${regDom(h)}, not ${BRANDS[b][0]}.` };
+  const lk = lookalike(h);
+  if (lk) return { title: `Lookalike of ${LABEL[lk] || lk}`, explanation: `${regDom(h)} is one or two characters away from ${BRANDS[lk][0]}.` };
+  return null;
+}
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"'\])]+|(?<![@\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|xyz|top|zip|mov|click|live|shop|online|site|support|help|link|io|co|me|ly|gl|us|biz|app|icu|cfd|sbs|tk|ml|ga|cf|gq|ru|cn)(?:\/[^\s<>"')\]]*)?)/gi;

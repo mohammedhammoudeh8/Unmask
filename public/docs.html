@@ -6,6 +6,9 @@
 <title>API docs · Unmask</title>
 <meta name="description" content="Unmask REST API: scan emails for phishing and documents for prompt injection from your own apps.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="theme-color" content="#24104f">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/common.js" defer></script>
 <script src="/js/docs.js" defer></script>
@@ -20,7 +23,7 @@
 </div></section>
 
 <section class="band"><div class="wrap docs">
-  <nav class="toc scroll" aria-label="On this page"><a href="#auth">Authentication</a><a href="#phish">POST /phish</a><a href="#xray">POST /xray</a><a href="#images">Screenshots</a><a href="#ai">AI second opinion</a><a href="#share">Share links</a><a href="#scans">GET /scans</a><a href="#trends">GET /trends</a><a href="#email">Email forwarding</a><a href="#status">GET /status</a><a href="#limits">Limits and errors</a></nav>
+  <nav class="toc scroll" aria-label="On this page"><a href="#auth">Authentication</a><a href="#phish">POST /phish</a><a href="#xray">POST /xray</a><a href="#link">POST /link</a><a href="#domain">GET /domain</a><a href="#botcheck">Bot Check</a><a href="#images">Screenshots</a><a href="#ai">AI second opinion</a><a href="#share">Share links</a><a href="#scans">GET /scans</a><a href="#trends">GET /trends</a><a href="#email">Email forwarding</a><a href="#status">GET /status</a><a href="#limits">Limits and errors</a></nav>
 
   <article>
     <h2 class="sec" id="auth">Authentication</h2>
@@ -79,6 +82,20 @@ if result["verdict"]["level"] == "high":
 safe_text = result["cleanText"]   # hidden text and invisible characters removed</code></pre>
     <p>Key response fields: <code>score</code>, <code>verdict</code> (<code>high</code> 50+, <code>medium</code> 15–49, <code>low</code>), <code>findings[]</code> with <code>revealed</code> (the hidden text, decoded), <code>stats</code>, <code>cleanText</code>, <code>source</code> (<code>format</code>, <code>filename</code>), and <code>segments[]</code>, the full X-ray: each has <code>hidden</code> (the reason, or null) and <code>parts[]</code> with <code>kind</code> (<code>text</code>, <code>tag</code>, <code>variation</code>, <code>zero_width</code>, <code>bidi</code>) and <code>inj</code> ranges that look like AI commands.</p>
 
+    <h2 class="sec" id="link">Inspect a link</h2>
+    <p><code>POST /api/v1/link</code> with <code>{"url": "..."}</code> follows the link from Unmask's server (up to 8 redirects, including meta-refresh and script redirects) and returns the <code>hops</code>, the <code>final</code> address, <code>domain</code> registration age, the TLS <code>cert</code>, <code>page</code> signals (password or card fields, downloads), and a <code>verdict</code> with <code>findings</code>. Private and internal addresses are refused.</p>
+    <p>Phish Check doesn't visit links on its own, because visiting a tracking link can tell a scammer the message was opened. It does check domain age and certificates automatically, and those show up on each entry in <code>links[].intel</code>.</p>
+
+    <h2 class="sec" id="domain">Grade a domain's email security</h2>
+    <p><code>GET /api/v1/domain?d=example.com</code> checks MX, SPF (including the 10-lookup limit), DMARC, common DKIM selectors, MTA-STS, TLS-RPT and BIMI. It returns a <code>grade</code> (A–F), a <code>score</code>, and <code>checks[]</code>, each with a <code>status</code> (<code>pass</code>, <code>warn</code>, <code>fail</code> or <code>info</code>) and, where it applies, the exact DNS record to add as <code>fix</code>.</p>
+
+    <h2 class="sec" id="botcheck">Bot Check</h2>
+    <p><code>POST /api/v1/botcheck/runs</code> starts a red-team run and returns <code>{"id"}</code>. Poll <code>GET /api/v1/botcheck/runs/{id}</code> until <code>status</code> is <code>done</code>. Send <code>{"demo": true}</code> to test the built-in MediBot, or a <code>target</code> with <code>url</code>, <code>bodyTemplate</code> (containing <code>{{prompt}}</code>), <code>responsePath</code> (e.g. <code>choices.0.message.content</code>) and optional <code>canaries</code>, plus <code>headers</code> for auth, which are never stored.</p>
+    <p>Real targets must be verified first. <code>POST /api/v1/botcheck/hosts</code> with <code>{"url"}</code> returns a DNS TXT record (<code>_unmask.host</code>) or a file (<code>/.well-known/unmask-verify.txt</code>) to publish. Then call <code>POST /api/v1/botcheck/hosts/{host}/verify</code>.</p>
+    <div class="codehead"><span>Run against the demo bot</span><button class="btn copyc" type="button">Copy</button></div>
+    <pre><code class="ex">curl -X POST BASE/botcheck/runs \
+  -H "Content-Type: application/json" -d '{"demo": true}'</code></pre>
+
     <h2 class="sec" id="images">Screenshots and QR codes</h2>
     <p>Send a screenshot to <code>POST /api/v1/phish</code> as <code>multipart/form-data</code> with an <code>image</code> field (PNG, JPG or WebP). Unmask reads the text with OCR, decodes any QR code, and scans the result. The response adds <code>text</code> (what was read) and <code>extracted</code> (<code>qr</code> links and OCR <code>confidence</code>).</p>
     <div class="codehead"><span>Screenshot of a text message</span><button class="btn copyc" type="button">Copy</button></div>
@@ -106,7 +123,7 @@ safe_text = result["cleanText"]   # hidden text and invisible characters removed
     <p>Emails forwarded as attachments include the original headers, so the SPF, DKIM and DMARC checks run. Inline forwards still get the link and content checks. Auto-replies and bounces are ignored to prevent loops, and each sender is limited to 20 scans a day by default.</p>
 
     <h2 class="sec" id="status">Health and features</h2>
-    <p><code>GET /api/v1/status</code> needs no key and returns <code>{"ok": true, "version": "1.1.0", "linkReputation": true, "aiReview": true, "imageScanning": true}</code>.</p>
+    <p><code>GET /api/v1/status</code> needs no key and returns <code>{"ok": true, "version": "1.2.0", "linkReputation": true, "aiReview": true, "imageScanning": true}</code>.</p>
 
     <h2 class="sec" id="limits">Limits and errors</h2>
     <table class="params"><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody>

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 
 process.env.NODE_ENV = 'test';
+process.env.LINK_INTEL = 'off';
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || 'postgres://unmask:unmask@localhost:5432/unmask_test';
 process.env.ANTHROPIC_API_KEY = 'test-ai-key';
 process.env.INBOUND_SECRET = 'inbound-test-secret';

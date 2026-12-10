@@ -27,5 +27,6 @@ export const config = {
   // AI second opinion (Anthropic). Leave blank to turn it off.
   anthropicKey: env.ANTHROPIC_API_KEY || '',
   aiModel: env.AI_MODEL || 'claude-haiku-5-5',
+  securityContact: env.SECURITY_CONTACT || 'https://github.com/mohammedhammoudeh8/Unmask/security/advisories/new',
   aiHourlyLimit: Number(env.AI_HOURLY_LIMIT || 20)
 };

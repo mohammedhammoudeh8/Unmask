@@ -7,11 +7,21 @@ Unmask is a web app for two security problems that hit regular people and compan
 
 Both tools explain every finding in plain English. Anyone can use them without an account. A free account adds scan history, team workspaces, alerts and API keys.
 
+Plus three more tools:
+
+- **Link Inspector** follows a link from the server (never the user's device), showing every redirect, the final site, domain age (RDAP), the TLS certificate, and whether the page asks for a password or card number.
+- **Email Security Grade** gives any domain an A–F grade for SPF, DKIM, DMARC, MTA-STS and TLS-RPT, with the exact DNS records to fix each gap.
+- **Bot Check** red-teams your own AI chatbot with 12 attacks (prompt injection, invisible Unicode, fake-clinician authority, markdown-image data theft, unsafe medical advice jailbreaks) and grades it. You must prove you control the bot's domain first. A deliberately vulnerable demo bot, MediBot, is built in.
+
 Other ways in: **upload a screenshot** (OCR + QR code reading), **forward an email** to a scan address and get the verdict by reply, or use the **browser extension** (right-click to check links, and a paste guard on ChatGPT, Claude, Gemini and Copilot). The public **Trends** page shows anonymous totals and a "scam of the week".
 
 ## Features
 
-- Phishing and prompt-injection engines, with 31 automated tests
+- Phishing and prompt-injection engines, with 38 automated tests that run on every push (GitHub Actions)
+- Domain-age and certificate checks inside Phish Check. Links are never visited automatically, so tracking links can't tip off scammers
+- SSRF-safe outbound requests everywhere: public hosts and standard ports only, checked after DNS lookup and pinned for the connection
+- Installable app (PWA). On Android, share a text or screenshot straight to Unmask from any app
+- Dependabot updates, `SECURITY.md`, and `/.well-known/security.txt`
 - Screenshot scanning: OCR (Tesseract, fully offline) and QR code decoding
 - AI second opinion (Anthropic) for borderline results, hardened against prompt injection: random delimiters, strict JSON validation, and the AI can only raise a score, never lower it
 - Email-forwarding scanner: forward an email (inline or as attachment), a screenshot or a document and get a reply with the verdict and a details link
@@ -49,7 +59,12 @@ src/
   mailer.js          email sending (Resend) and email layout
   trends.js          public trends + scam-of-the-week explainers
   extension.js       serves the browser extension zip
+  net.js             SSRF-safe outbound HTTP/TLS
+  linkinfo.js        domain age (RDAP), certificates, link inspection
+  domaingrade.js     email-security grader
+  botcheck/          Bot Check attacks, runner and the MediBot demo
 extension/           Chrome/Edge extension source
+.github/             CI tests and Dependabot
 migrations/          SQL schema
 public/              website (pages, CSS, JS, fonts)
 test/                engine + API tests, sample PDF/Word fixtures
@@ -138,6 +153,10 @@ Full reference is at `/docs` on the running site.
 - CSRF: cookie-authenticated writes require an `X-Unmask` header, which other sites can't send without a CORS preflight that the server never approves.
 - Content: scanned text and files are processed in memory and dropped. History keeps verdicts, scores, finding titles and a generic label.
 - Untrusted input is always rendered as text (escaped) in the browser, so a malicious sample can't attack the scanner page. HTML is parsed with a DOM library that never executes scripts.
+
+## Continuous integration
+
+`.github/workflows/test.yml` runs `npm audit` and the full test suite against a real Postgres on every push and pull request. The green check next to a commit on GitHub means everything passed. To enable private vulnerability reports (linked from security.txt), go to the repo's **Settings → Code security → Private vulnerability reporting**.
 
 ## Updating your deployed site
 

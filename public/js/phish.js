@@ -56,6 +56,9 @@ Thanks for shopping with us.`]
     let out = '', pos = 0;
     for (const [s, e, sev] of r.highlights) { if (s < pos) continue; out += esc(sentText.slice(pos, s)) + `<mark class="${sev}">${esc(sentText.slice(s, e))}</mark>`; pos = e; }
     $('#marked').innerHTML = out + esc(sentText.slice(pos));
+    const fmtAge = d => d == null ? '' : d < 60 ? `registered ${d} day${d === 1 ? '' : 's'} ago` : d < 730 ? `registered ${Math.round(d / 30)} months ago` : `registered ${Math.floor(d / 365)} years ago`;
+    $('#linksBox').classList.toggle('hidden', !r.links.length);
+    $('#links').innerHTML = r.links.slice(0, 12).map(l => `<li><div><code>${esc(l.text)}</code><span class="tiny">${l.official ? 'Official domain' : esc(l.intel ? [fmtAge(l.intel.ageDays), l.reputation?.status === 'malicious' ? 'on a threat blocklist' : ''].filter(Boolean).join(' · ') || 'Unknown site' : 'Unknown site')}</span></div><a class="btn" href="/link#url=${encodeURIComponent(l.url)}">Inspect</a></li>`).join('');
   }
 
   async function run() {
@@ -111,7 +114,12 @@ Thanks for shopping with us.`]
     U.copy(t, $('#status'));
   });
 
-  const handed = U.takeHashText();
-  if (handed) { ta.value = handed; run(); }
-  else { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
+  (async () => {
+    const shared = await U.takeShared().catch(() => null);
+    if (shared?.image) return setImage(shared.image);
+    if (shared?.text) { ta.value = shared.text; return run(); }
+    const handed = U.takeHashText();
+    if (handed) { ta.value = handed; run(); }
+    else { ta.value = SAMPLES[0][1]; document.querySelector('#samples .btn').classList.add('on'); run(); }
+  })();
 })();

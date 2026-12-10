@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Security Grade · Unmask</title>
+<meta name="description" content="Grade any domain's protection against email spoofing: SPF, DKIM, DMARC, MTA-STS and more, with the exact records to fix it.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="theme-color" content="#24104f">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/common.js" defer></script>
+<script src="/js/domain.js" defer></script>
+</head>
+<body data-page="tools">
+<header id="bar"></header>
+<main>
+<section class="band phead"><div class="wrap">
+  <h1>Can scammers send email <em>as your business?</em></h1>
+  <p>Enter a domain to see how well it's protected against spoofing. You'll get a grade and the exact DNS records to fix each gap. It's free, takes seconds, and no access is needed.</p>
+  <form id="domForm" class="bigform mt24"><label class="sr" for="dom">Domain</label><input type="text" id="dom" autocomplete="off" placeholder="yourbusiness.com"><button class="btn primary" type="submit" id="go">Check domain</button></form>
+</div></section>
+<section class="band"><div class="wrap">
+  <div id="err"></div>
+  <div class="gradehead hidden" id="gradeHead">
+    <div class="gradebadge" id="badge"></div>
+    <div><h2 class="sec" id="gdom"></h2><p class="mt8" id="gsum"></p><p class="tiny mt8" id="gmeta"></p><div class="row mt14" id="shareRow"></div></div>
+  </div>
+  <ul class="checks mt24" id="checks"></ul>
+</div></section>
+<section class="band deep"><div class="wrap">
+  <h2 class="sec">What these records do</h2>
+  <div class="cols">
+    <div><h3>SPF</h3><p>A list of the servers allowed to send email for your domain.</p></div>
+    <div><h3>DKIM</h3><p>A digital signature on every email, proving it really came from you and wasn't changed.</p></div>
+    <div><h3>DMARC</h3><p>Your instructions to the world: what to do with email that fails SPF and DKIM. Set to "reject," it blocks spoofed mail.</p></div>
+  </div>
+  <p class="mt14">Changes are made where your domain's DNS is managed, like GoDaddy, Namecheap, Cloudflare, or Google/Microsoft admin. Start with DMARC at p=none to collect reports, then tighten it.</p>
+</div></section>
+</main>
+<footer id="foot"></footer>
+</body>
+</html>

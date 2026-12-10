@@ -11,6 +11,7 @@ import accountRoutes from './routes/account.js';
 import { teams as teamRoutes, alerts as alertRoutes } from './routes/teams.js';
 import inboundRoutes from './routes/inbound.js';
 import { extensionZip } from './extension.js';
+import botRoutes, { demoBot } from './routes/botcheck.js';
 
 const pub = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -54,11 +55,25 @@ export function createApp() {
   app.use('/api', accountRoutes);
   app.use('/api/teams', teamRoutes);
   app.use('/api/alerts', alertRoutes);
+  app.use('/api/v1/botcheck', botRoutes);
+  app.use('/api/demo', demoBot);
   app.get('/healthz', (req, res) => res.json({ ok: true }));
 
   app.get('/downloads/unmask-extension.zip', extensionZip);
+  // If the app's service worker isn't running yet, a share lands here; send people to Phish Check.
+  app.post('/share-target', (req, res) => res.redirect(303, '/phish'));
+  // security.txt (RFC 9116): where to report vulnerabilities.
+  app.get('/.well-known/security.txt', (req, res) => {
+    const expires = new Date(Date.now() + 300 * 864e5).toISOString();
+    res.type('text/plain').send(`Contact: ${config.securityContact}\nExpires: ${expires}\nPreferred-Languages: en\nPolicy: https://github.com/mohammedhammoudeh8/Unmask/blob/main/SECURITY.md\n`);
+  });
   app.get('/r/:id', (req, res) => res.sendFile(path.join(pub, 'share.html')));
-  app.use(express.static(pub, { extensions: ['html'], maxAge: config.isProd ? '1h' : 0 }));
+  // Pages, CSS and JS are revalidated on every visit (cheap 304s via ETag), so a new deploy shows up
+  // immediately and pages never mix with old cached scripts. Fonts and images rarely change and are cached for a week.
+  app.use(express.static(pub, { extensions: ['html'], setHeaders: (res, file) => {
+    res.set('Cache-Control', /\.(woff2|png|svg)$/.test(file) ? 'public, max-age=604800' : 'no-cache');
+    if (file.endsWith('.webmanifest')) res.set('Content-Type', 'application/manifest+json');
+  } }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'No such endpoint. See /docs.' }));
   app.use((req, res) => res.status(404).sendFile(path.join(pub, '404.html')));
 
